@@ -218,3 +218,23 @@ describe("wap: voices", () => {
         assert.match(recordingKey(voice, "Hi"), /^[0-9a-f]{16}$/);
     });
 });
+
+
+describe("wap: Thiago's personal number", () => {
+    it("recognises the public CV number in local and international formats", () => {
+        const { numbers } = callNumbers();
+        for (const number of ["0413065180", "61413065180", "0061413065180"]) {
+            assert.ok(numbers.includes(number), number);
+            assert.ok(PAGE.includes(`'${number}': personalCall`));
+        }
+    });
+    it("offers an explicit real-call link after the personal greeting", () => {
+        const handler = PAGE.slice(PAGE.indexOf("async function personalCall"), PAGE.indexOf("const CALLS ="));
+        assert.ok(handler.includes("await say(c, VOICE.personal.lines[0]"));
+        assert.ok(handler.includes("Email Thiago"));
+        assert.ok(handler.includes("'tel:+61413065180'"));
+        assert.ok(handler.includes("Call for real"));
+        assert.equal(/location\s*=|window\.open|fetch\(/.test(handler), false);
+        assert.match(VOICE.personal.lines[0], /slightly newer phone/);
+    });
+});
