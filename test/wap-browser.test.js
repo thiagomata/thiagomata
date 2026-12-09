@@ -183,6 +183,21 @@ describe("wap: the phone in a browser", () => {
         assert.ok(await screen(page).isHidden());
         await done(page);
     });
+    it("recognises international formats and cancels the personal greeting on hang-up", async () => {
+        for (const number of ["61413065180", "0061413065180"]) {
+            const page = await phone();
+            await page.keyboard.type(number);
+            await page.keyboard.press("Enter");
+            await page.waitForFunction(() => document.querySelector("#callscreen").innerText.includes("Hi,"), null, { timeout: 10000 });
+            assert.match(await screen(page).innerText(), /^Thiago Mata/);
+            // Neither route navigates away or places a real call automatically.
+            assert.equal(new URL(page.url()).pathname, "/wap/");
+            await page.click("#key-end");
+            assert.ok(await screen(page).isHidden());
+            await done(page);
+        }
+    });
+
     it("offers email and a real-call link after Thiago's personal-number greeting", async () => {
         const page = await phone();
         await page.keyboard.type("0413065180");
