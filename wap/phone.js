@@ -76,6 +76,8 @@ export const telHref = number => "tel:" + number.replace(/[^\d+]/g, "");
 // special_214c is fighting-game notation, a quarter circle back and C:
 // 2 1 4, then 2, since C is on the 2 key.
 export const SECRETS = [
+    ["thiago_local", "0413065180"], ["thiago_international", "61413065180"],
+    ["thiago_international_00", "0061413065180"],
     ["matrix", "628749"], ["portal", "767825"], ["rick", "7425"],
     ["never_gonna", "6383746662"], ["rickroll", "74257655"], ["rick_tune", "1262##9"],
     ["wake_up", "1999"], ["deep_thought", "42"], ["the_phone", "7110"],
