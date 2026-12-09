@@ -476,12 +476,28 @@
       "Deep Thought is busy. Please hold for seven and a half million years.",
       "Your call is important to us."
     ]
+  },
+  "personal": {
+    "espeak": "en-gb+m1 -s 150 -p 45",
+    "browser": {
+      "voices": [
+        "MALE"
+      ],
+      "pitch": 1,
+      "rate": 0.9
+    },
+    "pronounce": {
+      "Thiago": "Cheeahgo"
+    },
+    "lines": [
+      "Hi, Thiago here. You found my number inside a phone from 1999, which is a fairly thorough way to review a CV. Send me an email, or give me a call on a slightly newer phone."
+    ]
   }
 }
 </script>
 <script type="module">
 import { KEYS, keyFor, dtmf as dtmfTones, sections, cardPath as pathIn, SECRETS, SPEED_DIAL, LONG_PRESS_MS,
-  SUPPORT, telHref, pronounce as respell } from './phone.js?v=6b81b948';
+  SUPPORT, telHref, pronounce as respell } from './phone.js?v=b976b260';
 
 const content = document.getElementById('content');
 const cardTitle = document.getElementById('cardtitle');
@@ -911,7 +927,7 @@ function pickVoice(names) {
 // Each recording's version (voice/manifest.json), so a re-recorded line
 // is never played from a stale cache.
 let voiceVersions = {};
-fetch('./voice/manifest.json?v=e1541235')
+fetch('./voice/manifest.json?v=8872f42d')
   .then(r => (r.ok ? r.json() : {}))
   .then(v => { voiceVersions = v; }, () => {});
 function voiceUrl(caller, n) {
@@ -1088,7 +1104,20 @@ async function terminal(c) {
   callScreen.appendChild(last);
   announce(callScreen.textContent);
 }
+// Personal Easter egg: a simulated greeting. Only the explicit tel: link
+// hands off to a real phone; entering a number never initiates a real call.
+async function personalCall(c) {
+  await c.ring(2);
+  screenText('Thiago Mata\n\n');
+  await say(c, VOICE.personal.lines[0], { caller: 'personal' });
+  const mail = deck && deck.querySelector('a[href^="mailto:"]');
+  if (mail) callScreen.appendChild(linkTo('\n> Email Thiago', mail.getAttribute('href')));
+  callScreen.appendChild(linkTo('\n> Call for real', 'tel:+61413065180'));
+}
 const CALLS = {
+  '0413065180': personalCall,
+  '61413065180': personalCall,
+  '0061413065180': personalCall,
   // Matrix (1999), whose hero answered a sliding Nokia.
   '1999': async c => {
     screenText('', true);
